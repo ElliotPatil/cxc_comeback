@@ -545,7 +545,7 @@ function getPendingNotifications(){
 function notificationsPage(){
  const items=getPendingNotifications(),today=localDateKey(),overdue=items.filter(x=>x.date<today),due=items.filter(x=>x.date===today);
  const row=x=>'<div class="item notification-item"><div><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.detail)+' · '+(x.type==='task'?'Calendar task':'Planned session')+'</small><small>'+new Date(x.date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})+'</small></div><button class="secondary-btn" data-notification-date="'+x.date+'">OPEN DAY</button></div>';
- const saved=Array.isArray(state.savedNews)?state.savedNews:[];
+ const saved=Array.isArray(state.savedNews)?state.savedNews.filter(n=>n&&(n.year===2026||/2026/.test(n.date||''))):[];
  return head('06 / WORKSPACE','Notifications','Your reminders and important official board updates.')+
  '<div class="grid stats"><div class="card yellow"><div class="stat-label">NEEDS ATTENTION</div><div class="stat-num">'+items.length+'</div><div class="stat-foot">Unfinished items</div></div><div class="card"><div class="stat-label">OVERDUE</div><div class="stat-num">'+overdue.length+'</div><div class="stat-foot">From previous days</div></div><div class="card sage"><div class="stat-label">TODAY</div><div class="stat-num">'+due.length+'</div><div class="stat-foot">Still to complete</div></div></div>'+
  '<div class="card" style="margin-bottom:16px"><h2 class="section-title">Overdue</h2><p class="muted small">These stay here until you complete or remove them. No progress is changed automatically.</p>'+(overdue.length?'<div class="list">'+overdue.map(row).join('')+'</div>':'<div class="empty">Nothing overdue. Nice and clear.</div>')+'</div>'+
