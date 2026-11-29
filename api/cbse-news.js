@@ -6,7 +6,7 @@ const SOURCES = [
 ];
 const RELEVANT = /exam|board|date sheet|datesheet|sample paper|question bank|marking scheme|marks bifurcation|curriculum|syllabus|assessment|textbook|ncert|class\s*(x|10)|class-?x|secondary|practical/i;
 const CLASS10 = /class\s*(x|10)|class-?x|secondary|board exam|date sheet|datesheet|sample paper|question bank|marking scheme|marks bifurcation|curriculum|syllabus|assessment|textbook|internal assessment|practical examination/i;
-const strip = s => s.replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'\"').replace(/&#39;|&apos;/gi,\"'\").replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/\s+/g,' ').trim();
+const strip = s => s.replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,String.fromCharCode(34)).replace(/&#39;|&apos;/gi,String.fromCharCode(39)).replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/\s+/g,' ').trim();
 function parsePage(html, source, base) {
  const items=[];
  const anchors=html.match(/<a\b[^>]*href\s*=\s*[\"'][^\"']+[\"'][^>]*>[\s\S]*?<\/a>/gi)||[];
