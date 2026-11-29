@@ -20,9 +20,11 @@ function parsePage(html, source, base) {
   const pos=html.indexOf(a);
   const context=strip(html.slice(Math.max(0,pos-700),Math.min(html.length,pos+a.length+400)));
   const dateMatch=context.match(/\b(\d{1,2}[\/-][A-Za-z0-9]{1,3}[\/-]\d{2,4}|\d{1,2}\s+[A-Za-z]+\s+\d{4})\b/);
-  const important=CLASS10.test(title+' '+context);
+  const searchable=title+' '+context+' '+url;
+  if(!/2026/.test(searchable)) continue;
+  const important=CLASS10.test(searchable);
   const id=source.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+Buffer.from(url).toString('base64').replace(/[^a-z0-9]/gi,'').slice(0,24);
-  items.push({id,source,title,url,date:dateMatch?dateMatch[0]:'',important,summary:important?'Potentially relevant to Class 10 board preparation. Check the official notice for exact applicability and instructions.':'Official update from '+source+'. Open the notice to check whether it applies to students.'});
+  items.push({id,source,title,url,year:2026,date:dateMatch?dateMatch[0]:'2026',important,summary:important?'Potentially relevant to Class 10 board preparation. Check the official notice for exact applicability and instructions.':'Official update from '+source+'. Open the notice to check whether it applies to students.'});
  }
  return items;
 }
