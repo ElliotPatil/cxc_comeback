@@ -20,7 +20,7 @@ function parsePage(html, source, base) {
   const pos=html.indexOf(a);
   const context=strip(html.slice(Math.max(0,pos-700),Math.min(html.length,pos+a.length+400)));
   const dateMatch=context.match(/\b(\d{1,2}[\/-][A-Za-z0-9]{1,3}[\/-]\d{2,4}|\d{1,2}\s+[A-Za-z]+\s+\d{4})\b/);
-  const yearEvidence=/2026/.test(title+' '+href) || (dateMatch && /2026/.test(dateMatch[0])) || /2026\\s*[-–/]\\s*27/.test(context.slice(0,Math.min(context.length,500)));
+  const yearEvidence=/2026/.test(title+' '+href) || (dateMatch && /2026/.test(dateMatch[0]));
   if(!yearEvidence) continue;
   const searchable=title+' '+context+' '+url;
   const important=CLASS10.test(searchable);
