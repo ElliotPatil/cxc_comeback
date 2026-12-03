@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "c10c-shell-v59";
+const CACHE_NAME = "c10c-shell-v60";
 
 const APP_SHELL = [
   "./",
