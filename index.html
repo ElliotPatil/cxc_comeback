@@ -524,7 +524,7 @@ function syllabusPage(){
  };
  const noTheoryMark=ch=>unitChapterNotes[ch]&&(/excluded from the year-end board assessment|Periodic assessment only|Project work/i.test(unitChapterNotes[ch]));
  const mapOnly=ch=>unitChapterNotes[ch]&&/Only map pointing/i.test(unitChapterNotes[ch]);
- const markLabel=n=>Number.isInteger(n)?String(n):n.toFixed(1);
+ const markLabel=n=>String(Math.round(n));
  const grouped=priorityUnits.map(group=>{
   const unitsHtml=group.units.map(([name,marks,chapters])=>{
    const chapterRows=chapters.map(ch=>{
