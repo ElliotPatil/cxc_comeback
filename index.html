@@ -417,14 +417,36 @@ function chapterProgress(s,c){return Math.round(chapterData(s,c).checks.filter(B
 function getStreakStats(){const days=[...new Set((state.streakDays||[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort(),today=localDateKey(),yesterday=localDateKey(new Date(Date.now()-86400000));let current=0,best=0,run=0,prev=null;for(const day of days){const t=new Date(day+"T12:00:00").getTime();if(prev!==null&&t-prev===86400000)run++;else run=1;best=Math.max(best,run);prev=t}if(days.includes(today)||days.includes(yesterday)){let cursor=days.includes(today)?today:yesterday;while(days.includes(cursor)){current++;const d=new Date(cursor+"T12:00:00");d.setDate(d.getDate()-1);cursor=localDateKey(d)}}return {current,best,todayActive:days.includes(today)}}
 function recordStudyDay(date=localDateKey()){state.streakDays??=[];if(!state.streakDays.includes(date))state.streakDays.push(date)}
 function buildParentDailyReport(date){
- const completed=[],plans=getPlans(date),completion=state.subjectCompletion?.[date]||{};
- plans.forEach(p=>{if(completion[planCompletionKey(p)])completed.push((p[0]||'Study')+' — '+(p[1]||'Study session')+(p[2]?' ('+p[2]+')':''));});
- (state.tasks?.[date]||[]).filter(t=>t&&t.done&&t.text).forEach(t=>completed.push('Task: '+t.text));
- const milestoneStatus=new Map();(state.activity||[]).filter(x=>x&&x.date===date&&/^(Completed|Reopened) a study milestone/.test(x.label||'')).forEach(x=>{const label=(x.label||'').replace(/^(?:Completed|Reopened) a study milestone\s*[·—-]?\s*/,'');milestoneStatus.set(label,(x.label||'').startsWith('Completed'));});milestoneStatus.forEach((done,label)=>{if(done)completed.push(label+' — milestone completed');});
- (state.activity||[]).filter(x=>x&&x.date===date&&/^Logged a sample paper/.test(x.label||'')).forEach(x=>completed.push((x.label||'').replace(/^Logged a sample paper\s*[·—-]?\s*/,'')));
- Object.entries(state.mathQuestions||{}).forEach(([chapter,logs])=>{const n=Number(logs?.[date]||0);if(n>0)completed.push('Mathematics practice: '+n+' questions — '+chapter);});
- const unique=[...new Set(completed.filter(Boolean))],heading='Daily Study Summary — '+new Date(date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- return {date,text:heading+'\n\n'+(unique.length?unique.map(x=>'• '+x).join('\n'):'No completed study activity was recorded in CXC for this date.'),publishedAt:new Date().toISOString(),source:'Generated from completed CXC records'};
+ const lines=[],plans=getPlans(date),completion=state.subjectCompletion?.[date]||{};
+ const milestoneStatus=new Map();
+ (state.activity||[]).filter(x=>x&&x.date===date&&/^(Completed|Reopened) a study milestone/.test(x.label||'')).forEach(x=>{
+  const match=(x.label||'').match(/^(Completed|Reopened) a study milestone\\s*[·—-]?\\s*(.*?)\\s*[·—-]\\s*(.+)$/);
+  if(!match)return;
+  const chapter=match[2].trim(),milestone=match[3].trim();
+  milestoneStatus.set(chapter+'::'+milestone,{chapter,milestone,done:match[1]==='Completed'});
+ });
+ const worked=new Map();
+ milestoneStatus.forEach(item=>{
+  if(!item.done)return;
+  let subject='Study';
+  for(const [name,chapters] of Object.entries(subjects)){if(chapters.some(([chapter])=>chapter===item.chapter)){subject=name;break;}}
+  if(!worked.has(item.chapter))worked.set(item.chapter,{subject,milestones:[],boardReady:false});
+  const entry=worked.get(item.chapter);entry.milestones.push(item.milestone);
+  if(item.milestone.toLowerCase()==='board ready')entry.boardReady=true;
+ });
+ if(worked.size){
+  lines.push('Chapters worked on:');
+  worked.forEach((entry,chapter)=>lines.push('• '+entry.subject+' — '+chapter+(entry.boardReady?' (Board Ready)':'')+' · '+[...new Set(entry.milestones)].join(', ')));
+ }
+ const completedPlans=plans.filter(p=>completion[planCompletionKey(p)]);
+ if(completedPlans.length)lines.push('Completed planned sessions:',...completedPlans.map(p=>'• '+(p[0]||'Study')+' — '+(p[1]||'Study session')+(p[2]?' ('+p[2]+')':'')));
+ const unfinishedPlans=plans.filter(p=>!completion[planCompletionKey(p)]);
+ if(unfinishedPlans.length)lines.push('Planned but not marked complete:',...unfinishedPlans.map(p=>'• '+(p[0]||'Study')+' — '+(p[1]||'Study session')));
+ (state.tasks?.[date]||[]).filter(t=>t&&t.done&&t.text).forEach(t=>lines.push('• Task completed: '+t.text));
+ (state.activity||[]).filter(x=>x&&x.date===date&&/^Logged a sample paper/.test(x.label||'')).forEach(x=>lines.push('• '+(x.label||'').replace(/^Logged a sample paper\\s*[·—-]?\\s*/,'')));
+ Object.entries(state.mathQuestions||{}).forEach(([chapter,logs])=>{const n=Number(logs?.[date]||0);if(n>0)lines.push('• Mathematics practice: '+n+' questions — '+chapter);});
+ const heading='Daily Study Summary — '+new Date(date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ return {date,text:heading+'\\n\\n'+(lines.length?lines.join('\\n'):'No completed study activity was recorded in CXC for this date.'),publishedAt:new Date().toISOString(),source:'Generated from completed CXC records'};
 }
 function runParentReportScheduler(){
  if(isParentView||!appLoaded)return;
