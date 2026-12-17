@@ -446,7 +446,7 @@ function buildParentDailyReport(date){
  (state.activity||[]).filter(x=>x&&x.date===date&&/^Logged a sample paper/.test(x.label||'')).forEach(x=>lines.push('• '+(x.label||'').replace(/^Logged a sample paper\\s*[·—-]?\\s*/,'')));
  Object.entries(state.mathQuestions||{}).forEach(([chapter,logs])=>{const n=Number(logs?.[date]||0);if(n>0)lines.push('• Mathematics practice: '+n+' questions — '+chapter);});
  const heading='Daily Study Summary — '+new Date(date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- return {date,text:heading+'\\n\\n'+(lines.length?lines.join('\\n'):'No completed study activity was recorded in CXC for this date.'),publishedAt:new Date().toISOString(),source:'Generated from completed CXC records'};
+ return {date,text:heading+'\\n\\n'+(lines.length?lines.join('\\n'):'No completed study activity was recorded in CXC for this date.'),publishedAt:new Date().toISOString(),source:'Generated from completed CXC records',reportVersion:2};
 }
 function runParentReportScheduler(){
  if(isParentView||!appLoaded)return;
@@ -455,7 +455,7 @@ function runParentReportScheduler(){
  let last=state.parentReportLastProcessed||localDateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1));
  if(!state.parentReportLastProcessed&&nowTime<time){state.parentReportLastProcessed=last;save();return;}
  if(last>=cutoff)return;
- const reports=state.parentReports??={};let cursor=new Date(last+'T12:00:00');cursor.setDate(cursor.getDate()+1);let changed=false;
+ const reports=state.parentReports??={};let changed= false;Object.entries(reports).forEach(([date,report])=>{if(report?.source==='Generated from completed CXC records'&&Number(report.reportVersion||0)<2){reports[date]=buildParentDailyReport(date);changed=true;}});let cursor=new Date(last+'T12:00:00');cursor.setDate(cursor.getDate()+1); 
  while(localDateKey(cursor)<=cutoff){const date=localDateKey(cursor);if(!reports[date])reports[date]=buildParentDailyReport(date);state.parentReportLastProcessed=date;changed=true;cursor.setDate(cursor.getDate()+1);}
  if(changed)save();
 }
