@@ -454,8 +454,9 @@ function runParentReportScheduler(){
  const cutoff=nowTime>=time?today:localDateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1));
  let last=state.parentReportLastProcessed||localDateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1));
  if(!state.parentReportLastProcessed&&nowTime<time){state.parentReportLastProcessed=last;save();return;}
- if(last>=cutoff)return;
- const reports=state.parentReports??={};let changed= false;Object.entries(reports).forEach(([date,report])=>{if(report?.source==='Generated from completed CXC records'&&Number(report.reportVersion||0)<2){reports[date]=buildParentDailyReport(date);changed=true;}});let cursor=new Date(last+'T12:00:00');cursor.setDate(cursor.getDate()+1); 
+ const reports=state.parentReports??={};let changed=false;Object.entries(reports).forEach(([date,report])=>{if(report?.source==='Generated from completed CXC records'&&Number(report.reportVersion||0)<2){reports[date]=buildParentDailyReport(date);changed=true;}});
+ if(last>=cutoff){if(changed)save();return;}
+ let cursor=new Date(last+'T12:00:00');cursor.setDate(cursor.getDate()+1); 
  while(localDateKey(cursor)<=cutoff){const date=localDateKey(cursor);if(!reports[date])reports[date]=buildParentDailyReport(date);state.parentReportLastProcessed=date;changed=true;cursor.setDate(cursor.getDate()+1);}
  if(changed)save();
 }
